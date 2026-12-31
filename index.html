@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f6dce8">
+<title>scrpbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#f2b9d0;
+  --pink2:#f8dce7;
+  --blue:#b9cbd4;
+  --ink:#24242a;
+  --paper:#fffaf8;
+  --muted:#77727a;
+  --line:#29252b;
+}
+*{box-sizing:border-box;font-family:'Inter',Arial,sans-serif}
+html{scroll-behavior:smooth}
+body{margin:0;background:#eee8e9;color:var(--ink);font-family:'Inter',Arial,sans-serif}
+button,input,textarea{font-family:'Inter',Arial,sans-serif}
+
+/* Page fade transitions */
+.fade-screen{
+  opacity:1;
+  transition:opacity .45s ease, transform .45s ease;
+}
+.fade-screen.is-fading-out{
+  opacity:0;
+  transform:translateY(-8px);
+  pointer-events:none;
+}
+.fade-screen.is-fading-in{
+  animation:fadeInPage .5s ease forwards;
+}
+@keyframes fadeInPage{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.12;z-index:5;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
+.page{width:min(1120px,calc(100% - 30px));margin:24px auto 60px;background:var(--paper);padding:clamp(14px,3vw,34px);box-shadow:0 20px 70px #51414a20}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #ddd3d4;padding:4px 2px 15px;font-size:10px;letter-spacing:.18em;font-weight:800;text-transform:uppercase}
+.topbar span:last-child{color:#a45d7b}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;min-height:390px;margin-top:16px;background:var(--blue);display:grid;grid-template-columns:1.1fr .9fr;align-items:center;padding:clamp(25px,6vw,70px);isolation:isolate}
+.hero:before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:#f6dce8;right:8%;top:-130px;z-index:-1}
+.hero:after{content:"";position:absolute;width:210px;height:210px;border:1px solid #fff9;right:20%;bottom:-125px;border-radius:50%;z-index:-1}
+.kicker{font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;margin-bottom:18px}
+.hero h1{font-size:clamp(55px,10vw,112px);line-height:.82;letter-spacing:-.07em;margin:0;font-weight:900}
+.hero h1 span{display:block;color:#fffaf8;text-shadow:2px 2px 0 #3332}
+.hero-copy{max-width:300px;font-size:13px;line-height:1.8;margin:28px 0 0}
+.hero-art{justify-self:center;position:relative;width:min(100%,280px);height:270px;transform:rotate(4deg)}
+.polaroid{position:absolute;background:#fff;padding:10px 10px 34px;box-shadow:0 12px 25px #26333b35}
+.polaroid img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(.95)}
+.polaroid.one{width:155px;height:205px;left:4px;top:12px;transform:rotate(-9deg)}
+.polaroid.two{width:145px;height:185px;right:0;bottom:0;transform:rotate(8deg)}
+.tape{position:absolute;width:64px;height:17px;background:#f6c9d8c9;top:-7px;left:34%;transform:rotate(-8deg);z-index:2}
+.scribble{position:absolute;right:0;top:0;background:#fffaf0;padding:10px 13px;font-size:9px;line-height:1.5;transform:rotate(8deg);box-shadow:0 4px 12px #0002;z-index:3}
+
+/* Section Heading */
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:38px 0 18px}
+.section-head h2{font-size:22px;letter-spacing:-.05em;margin:0;font-weight:800}
+.section-head p{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:700}
+
+/* Vinyl Records Section (Replaces Little Memories Collage) */
+.vinyl-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+}
+.vinyl-card{
+  background:#f8f1f4;
+  padding:24px 20px 22px;
+  text-align:center;
+  border:1px solid #eadde2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+  transition:transform .25s ease, box-shadow .25s ease;
+}
+.vinyl-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 14px 30px #51414a18;
+}
+.vinyl-disc{
+  position:relative;
+  width:210px;
+  height:210px;
+  border-radius:50%;
+  background:
+    repeating-radial-gradient(
+      circle at center,
+      #1b1a1f 0px,
+      #1b1a1f 2px,
+      #27252c 3px,
+      #1b1a1f 5px
+    );
+  box-shadow:0 12px 26px #00000030, inset 0 0 0 4px #141317;
+  display:grid;
+  place-items:center;
+}
+.vinyl-disc::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:conic-gradient(from 40deg, transparent 0deg, #ffffff18 28deg, transparent 60deg, transparent 190deg, #ffffff14 218deg, transparent 250deg);
+  pointer-events:none;
+}
+.vinyl-disc.is-spinning{
+  animation:spinVinyl 5s linear infinite;
+}
+@keyframes spinVinyl{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+.vinyl-label{
+  width:76px;
+  height:76px;
+  border-radius:50%;
+  background:var(--pink);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:8px;
+  border:2px solid #fffaf8;
+  box-shadow:0 0 0 2px #1a191d;
+  position:relative;
+  z-index:1;
+}
+.vinyl-card:nth-child(2) .vinyl-label{background:var(--blue)}
+.vinyl-card:nth-child(3) .vinyl-label{background:#e8dfd3}
+.vinyl-label span{
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:#24242a;
+}
+.vinyl-hole{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:#f8f1f4;
+  border:1px solid #24242a40;
+  margin-top:5px;
+}
+.vinyl-meta h3{
+  margin:0;
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:-.04em;
+  color:var(--ink);
+}
+.vinyl-meta p{
+  margin:4px 0 0;
+  font-size:12px;
+  color:var(--muted);
+  font-weight:500;
+}
+.vinyl-card audio{
+  width:100%;
+  height:36px;
+  margin-top:2px;
+}
+.vinyl-hint{
+  font-size:9px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#9c7a89;
+  font-weight:700;
+}
+
+/* Heartfelt Message Section */
+.heartfelt-section{
+  margin-top:38px;
+  background:#f8e5ec;
+  padding:clamp(26px,5vw,48px);
+  display:grid;
+  gap:22px;
+}
+.heartfelt-section .tiny{
+  font-size:9px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  font-weight:800;
+  color:#8f566e;
+}
+.heartfelt-section h2{
+  font-size:clamp(26px,4vw,40px);
+  letter-spacing:-.05em;
+  margin:6px 0 14px;
+  font-weight:900;
+}
+.heartfelt-copy{
+  font-size:14px;
+  line-height:1.9;
+  max-width:780px;
+  margin:0;
+  color:#312b32;
+}
+.editable-wrap{
+  background:#fffaf8;
+  padding:20px;
+  border:1px dashed #c497aa;
+  display:grid;
+  gap:10px;
+}
+.editable-wrap .tiny{
+  color:#8f566e;
+}
+.editable-note{
+  font-size:13px;
+  line-height:1.85;
+  margin:0;
+  min-height:70px;
+  padding:10px 12px;
+  background:#fcf5f7;
+  outline:none;
+  color:#2b262c;
+}
+.editable-note:focus{
+  box-shadow:0 0 0 1.5px #a45d7b;
+}
+.open-btn{
+  border:1px solid #28272d;
+  background:#28272d;
+  color:#fff;
+  padding:14px 22px;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:.2s;
+  justify-self:start;
+}
+.open-btn:hover{
+  background:#a45d7b;
+  border-color:#a45d7b;
+  transform:translateY(-2px);
+}
+
+/* Mystery & Telegram Pages */
+.mystery-screen{
+  margin-top:20px;
+  min-height:420px;
+  background:#f5dce6;
+  padding:clamp(40px,8vw,86px) 22px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.mystery-kicker{
+  font-size:9px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  font-weight:800;
+  color:#80566a;
+}
+.mystery-symbol{font-size:44px;color:#a45d7b;margin:14px 0 6px}
+.mystery-screen h2{font-size:clamp(32px,6vw,52px);letter-spacing:-.06em;margin:4px 0 12px;font-weight:900}
+.mystery-screen>p{font-size:13px;line-height:1.8;margin:0;color:#5f5960}
+.mystery-actions{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:26px}
+.quiet-btn{
+  border:1px solid #8c7b83;
+  background:transparent;
+  color:#4f464e;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  cursor:pointer;
+  padding:14px 22px;
+  transition:.2s;
+}
+.quiet-btn:hover{background:#fffaf8;border-color:#28272d;color:#28272d}
+.hint-card{
+  margin-top:26px;
+  background:#fffaf8;
+  padding:22px 24px;
+  max-width:460px;
+  width:100%;
+  text-align:left;
+  border:1px solid #e8c7d5;
+  box-shadow:0 10px 26px #51414a10;
+}
+.hint-card .tiny{font-size:8px;letter-spacing:.2em;color:#a45d7b;font-weight:800}
+.hint-card p{font-size:13px;line-height:1.85;margin:8px 0 0;color:#302b31}
+
+.footer{display:flex;justify-content:space-between;gap:15px;margin-top:26px;padding-top:14px;border-top:1px solid #ddd3d4;font-size:8px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+
+/* Lock Screen */
+.lock-screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:22px;background:linear-gradient(135deg,#c4d3da 0%,#f3d4e1 55%,#f8e9e8 100%)}
+.lock-card{width:min(360px,100%);padding:38px 28px 30px;text-align:center;background:#fffaf8;box-shadow:0 18px 55px #54404a25}
+.lock-mark{font-size:27px;color:#b66d8c;margin-bottom:16px}
+.lock-kicker{font-size:9px;letter-spacing:.22em;font-weight:800;color:#a45d7b;margin:0 0 12px}
+.lock-card h1{font-size:42px;letter-spacing:-.06em;margin:0;font-weight:900}
+.lock-subtitle{font-size:12px;color:#77727a;margin:10px 0 22px}
+#passcodeForm{display:grid;gap:12px}
+#passcode{width:100%;border:1px solid #d8c8ce;background:#fff;padding:15px;text-align:center;font-size:20px;font-weight:700;letter-spacing:.5em;outline:none;border-radius:0}
+#passcode:focus{border-color:#a45d7b}
+#passcodeForm button{border:0;background:#28272d;color:white;padding:14px;font-size:10px;font-weight:800;letter-spacing:.15em;cursor:pointer;transition:.2s}
+#passcodeForm button:hover{background:#a45d7b}
+.lock-error{min-height:14px;margin:0;color:#b34d69;font-size:10px}
+
+[hidden]{display:none!important}
+
+@media(max-width:860px){
+  .vinyl-grid{grid-template-columns:1fr;gap:16px}
+  .vinyl-disc{width:190px;height:190px}
+}
+@media(max-width:680px){
+  .hero{grid-template-columns:1fr;gap:20px;padding:32px 24px}
+  .hero-art{width:260px;height:230px;justify-self:end;margin-right:8px}
+  .section-head{align-items:start;flex-direction:column}
+  .footer{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- Passcode Lock Screen -->
+<div class="lock-screen fade-screen" id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-mark"></div>
+    <p class="lock-kicker"></p>
+    <h1>Enter the Passcode To Open</h1>
+    <p class="lock-subtitle">hint: ur special day :]</p>
+    <form id="passcodeForm">
+      <input id="passcode" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" aria-label="Four-digit passcode" autocomplete="off" required>
+      <button type="submit">UNLOCK</button>
+      <p class="lock-error" id="lockError" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+
+<div class="grain"></div>
+
+<main class="page fade-screen" id="scrapbook" hidden>
+  <div class="topbar"><span></span><span></span></div>
+
+  <!-- Main Scrapbook Content -->
+  <div id="mainContent" class="fade-screen">
+    <section class="hero">
+      <div>
+        <div class="kicker"></div>
+        <h1>Happy New Year,<span>Lun</span></h1>
+        <p class="hero-copy"></p>
+      </div>
+      <div class="hero-art" aria-label="Two scrapbook-style photo frames">
+        <div class="polaroid one">
+          <div class="tape"></div>
+          <img src=https://i.ibb.co.com/3m6KHy2d/IMG-20261124-WA0008-1.jpg alt="Portrait in a scrapbook frame">
+        </div>
+        <div class="polaroid two">
+          <div class="tape"></div>
+          <img src=https://i.ibb.co.com/FL1QF2jF/IMG-20261223-WA0129.jpg alt="Happy celebration moment">
+        </div>
+        
+      </div>
+    </section>
+
+    <!-- Music Section: Three Large Vinyl Records -->
+    <div class="section-head">
+      <h2>like our top3 songs</h2>
+      <p>ours, yours, and mine</p>
+    </div>
+    <section class="vinyl-grid" aria-label="Three vinyl records with playable audio">
+      <article class="vinyl-card">
+        <div class="vinyl-disc" aria-hidden="true">
+          <div class="vinyl-label">
+            <span>I Know It's Over</span>
+            <div class="vinyl-hole"></div>
+          </div>
+        </div>
+        <div class="vinyl-meta">
+          <h3>I Know It's Over </h3>
+          <p>Jeff Buckley</p>
+        </div>
+        <audio controls preload="none">
+          <source src="Music.mp3">
+        </audio>
+        <span class="vinyl-hint"></span>
+      </article>
+
+      <article class="vinyl-card">
+        <div class="vinyl-disc" aria-hidden="true">
+          <div class="vinyl-label">
+            <span>Made in Japan</span>
+            <div class="vinyl-hole"></div>
+          </div>
+        </div>
+        <div class="vinyl-meta">
+          <h3>Made in Japan</h3>
+          <p>Buck Owens</p>
+        </div>
+        <audio controls preload="none">
+          <source src="Mussic.m4a" type="audio/mpeg">
+          Your browser does not support the audio element.
+        </audio>
+        <span class="vinyl-hint"></span>
+      </article>
+
+      <article class="vinyl-card">
+        <div class="vinyl-disc" aria-hidden="true">
+          <div class="vinyl-label">
+            <span>Forget Her</span>
+            <div class="vinyl-hole"></div>
+          </div>
+        </div>
+        <div class="vinyl-meta">
+          <h3>Forget Her</h3>
+          <p>Jeff Buckley</p>
+        </div>
+        <audio controls preload="none">
+          <source src="Muusic.mp3" type="audio/mpeg">
+        </audio>
+        <span class="vinyl-hint"></span>
+      </article>
+    </section>
+
+    <!-- Heartfelt Message Section -->
+    <section class="heartfelt-section">
+      <div>
+        <div class="tiny"></div>
+        <h2>A message for you,</h2>
+        <p class="heartfelt-copy">
+          Hi Lun. I’ve always thought about you as someone who i look up to, and you truly are. you’re the most kind at-the-same-time cynical human being of all time. You know this year, maybe we hadn’t done things as much. But you know I still love you and am very grateful to have a friend like you. I did put you up over SOME of my family members and half of my irls because ur literally the best. its such a shame we aren’t school mates lol otherwise i’d kiss u on the spot. wtv. not gay
+        </p>
+      </div>
+
+      <button class="open-btn" id="continueBtn" type="button">CONTINUE ↗</button>
+    </section>
+  </div>
+
+  <!-- Mystery Page -->
+  <section class="mystery-screen fade-screen" id="riddlePage" hidden>
+    <div class="mystery-kicker"></div>
+    <div class="mystery-symbol"></div>
+    <h2>Do u want a riddle?</h2>
+    <p></p>
+    <div class="mystery-actions">
+      <button class="open-btn" id="yesRiddle" type="button">YES</button>
+      <button class="quiet-btn" id="noRiddle" type="button">NO</button>
+    </div>
+  </section>
+
+  <!-- Telegram Clue Page -->
+  <section class="mystery-screen fade-screen" id="telegramPage" hidden>
+    <div class="mystery-kicker"></div>
+    <div class="mystery-symbol">Hint</div>
+    <h2>Go to Telegram,</h2>
+    <p>and search up the username.</p>
+    <div class="hint-card">
+      <span class="tiny">HINT</span>
+      <p>An artist from your favorite band, with “s” as the divider between their first and last name.</p>
+    </div>
+  </section>
+
+  <footer class="footer"><span></span><span></span></footer>
+</main>
+
+<script>
+// Helper for smooth fade-out then fade-in page transitions
+function transitionScreens(hideEl, showEl, onAfterHide) {
+  hideEl.classList.remove('is-fading-in');
+  hideEl.classList.add('is-fading-out');
+
+  setTimeout(() => {
+    hideEl.hidden = true;
+    hideEl.classList.remove('is-fading-out');
+    if (typeof onAfterHide === 'function') onAfterHide();
+
+    showEl.hidden = false;
+    showEl.classList.remove('is-fading-out');
+    void showEl.offsetWidth; // trigger reflow for clean animation restart
+    showEl.classList.add('is-fading-in');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 450);
+}
+
+// Passcode lock logic (0306)
+const passcodeForm = document.getElementById('passcodeForm');
+const lockScreen = document.getElementById('lockScreen');
+const scrapbook = document.getElementById('scrapbook');
+document.body.style.overflow = 'hidden';
+
+passcodeForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const field = document.getElementById('passcode');
+  const error = document.getElementById('lockError');
+  if (field.value === '0306') {
+    error.textContent = '';
+    transitionScreens(lockScreen, scrapbook, () => {
+      document.body.style.overflow = '';
+    });
+  } else {
+    error.textContent = 'Wrong passcode. Try again.';
+    field.value = '';
+    field.focus();
+  }
+});
+
+// Spin vinyl record while its audio is playing
+document.querySelectorAll('.vinyl-card').forEach((card) => {
+  const audio = card.querySelector('audio');
+  const disc = card.querySelector('.vinyl-disc');
+  audio.addEventListener('play', () => disc.classList.add('is-spinning'));
+  audio.addEventListener('pause', () => disc.classList.remove('is-spinning'));
+  audio.addEventListener('ended', () => disc.classList.remove('is-spinning'));
+});
+
+// Page navigation: Main -> Mystery -> Telegram Clue
+const mainContent = document.getElementById('mainContent');
+const riddlePage = document.getElementById('riddlePage');
+const telegramPage = document.getElementById('telegramPage');
+
+document.getElementById('continueBtn').addEventListener('click', () => {
+  transitionScreens(mainContent, riddlePage);
+});
+
+document.getElementById('yesRiddle').addEventListener('click', () => {
+  transitionScreens(riddlePage, telegramPage);
+});
+
+document.getElementById('noRiddle').addEventListener('click', () => {
+  riddlePage.querySelector('h2').textContent = 'No worries ♡';
+  riddlePage.querySelector('p').textContent = 'The mystery will be right here whenever you are ready.';
+  document.getElementById('yesRiddle').textContent = 'YES, I’M READY';
+});
+</script>
+</body>
+</html>
